@@ -46,8 +46,8 @@ func (p *Pet) StatusLine() string {
 	}
 	parts := []string{p.Icon() + " " + p.Title()}
 	if p.Stage != StageEgg {
-		parts = append(parts, fmt.Sprintf("health %.0f · hunger %.0f · happiness %.0f · energy %.0f",
-			p.Health, p.Hunger, p.Happiness, p.Energy))
+		parts = append(parts, fmt.Sprintf("fullness %.0f · happiness %.0f · health %.0f · energy %.0f",
+			p.Fullness(), p.Happiness, p.Health, p.Energy))
 	}
 	if p.Poop > 0 {
 		parts = append(parts, strings.Repeat("💩", p.Poop))

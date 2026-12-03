@@ -174,21 +174,25 @@ func (a *App) render() {
 	}
 }
 
-func statBar(label string, v float64, lowIsGood bool) string {
-	filled := int(math.Round(v / 100 * barWidth))
-	goodness := v
-	if lowIsGood {
-		goodness = 100 - v
-	}
-	color := "green"
+// statColor grades a stat (higher is always better) from green to red.
+func statColor(v float64) string {
 	switch {
-	case goodness < 30:
-		color = "red"
-	case goodness < 60:
-		color = "yellow"
+	case v >= 75:
+		return "green"
+	case v >= 50:
+		return "yellow"
+	case v >= 25:
+		return "orange"
+	default:
+		return "red"
 	}
-	return fmt.Sprintf("%-10s[%s]%s[gray]%s[-] %3.0f\n",
-		label, color, strings.Repeat("█", filled), strings.Repeat("░", barWidth-filled), v)
+}
+
+func statBar(label string, v float64) string {
+	filled := int(math.Round(v / 100 * barWidth))
+	color := statColor(v)
+	return fmt.Sprintf("%-10s[%s]%s[gray]%s[%s] %3.0f[-]\n",
+		label, color, strings.Repeat("█", filled), strings.Repeat("░", barWidth-filled), color, v)
 }
 
 func weightNote(p *game.Pet) string {
@@ -206,10 +210,10 @@ func (a *App) statsText(now time.Time) string {
 	var b strings.Builder
 
 	if p.IsAlive && p.Stage != game.StageEgg {
-		b.WriteString(statBar("Hunger", p.Hunger, true))
-		b.WriteString(statBar("Happiness", p.Happiness, false))
-		b.WriteString(statBar("Health", p.Health, false))
-		b.WriteString(statBar("Energy", p.Energy, false))
+		b.WriteString(statBar("Fullness", p.Fullness()))
+		b.WriteString(statBar("Happiness", p.Happiness))
+		b.WriteString(statBar("Health", p.Health))
+		b.WriteString(statBar("Energy", p.Energy))
 		b.WriteString("\n")
 	}
 
@@ -316,7 +320,7 @@ func (a *App) feedItems() ([]listItem, string) {
 	items := make([]listItem, 0, len(game.Foods))
 	for _, f := range game.Foods {
 		ex := p.Excitement(game.FoodKey(f), now)
-		sec := fmt.Sprintf("hunger -%.0f · happy +%.0f · +%.1fg", f.Nutrition, f.Happiness*ex, f.WeightGain)
+		sec := fmt.Sprintf("full +%.0f · happy +%.0f · +%.1fg", f.Nutrition, f.Happiness*ex, f.WeightGain)
 		if f.Treat {
 			sec += " · treat"
 		}
@@ -452,7 +456,8 @@ const helpText = `[yellow::b]Termagotchi[-::-]
 Take care of a little pet that lives in your terminal. It keeps living while the game is closed (at a slower pace), so check in now and then.
 
 [yellow::b]Stats[-::-]
-• Hunger: 0 is full, 100 is starving. Starving hurts health.
+All four stats run from 0 (bad, red) to 100 (good, green).
+• Fullness: 100 is full, 0 is starving. Starving hurts health.
 • Happiness: drops over time, faster when hungry, exhausted or dirty.
 • Health: drops when starving, sick, miserable or underweight. At 0 your pet dies.
 • Energy: used up by playing. At 0 your pet collapses and sleeps.

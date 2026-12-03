@@ -45,7 +45,7 @@ make build
 ```sh
 termagotchi                        # play
 termagotchi --name Leslie          # name the next egg yourself
-termagotchi status                 # 🐥 Leslie the child · health 92 · hunger 35 · happiness 70 · energy 64
+termagotchi status                 # 🐥 Leslie the child · fullness 65 · happiness 70 · health 92 · energy 64
 termagotchi status --short         # 🐥 Leslie is hungry!
 termagotchi --help
 ```
@@ -75,7 +75,9 @@ Use `↑`/`↓` and `Enter`, or `1`-`9`, to pick from a list. The old `Ctrl+S/F/
 
 ### Stats
 
-- **Hunger**: 0 = full, 100 = starving. Starving hurts health.
+All four stats run from 0 (bad) to 100 (good), and their bars go from red through orange and yellow to green.
+
+- **Fullness**: 100 = full, 0 = starving. Starving hurts health.
 - **Happiness**: drops over time, faster when hungry, exhausted or living in a mess.
 - **Health**: drops when starving, sick, miserable or underweight. At 0 your pet dies.
 - **Energy**: used by playing, restored by sleeping. At 0 your pet collapses into a nap.

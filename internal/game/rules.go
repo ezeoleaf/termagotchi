@@ -112,7 +112,7 @@ func (p *Pet) CatchUp(now time.Time) []Event {
 		name          string
 		before, after float64
 	}{
-		{"hunger", before.Hunger, p.Hunger},
+		{"fullness", before.Fullness(), p.Fullness()},
 		{"happiness", before.Happiness, p.Happiness},
 		{"health", before.Health, p.Health},
 		{"energy", before.Energy, p.Energy},

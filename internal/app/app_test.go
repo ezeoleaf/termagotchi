@@ -132,3 +132,11 @@ func TestPlaySession(t *testing.T) {
 		t.Fatalf("unexpected save after quitting: %+v", saved)
 	}
 }
+
+func TestStatColors(t *testing.T) {
+	for v, want := range map[float64]string{100: "green", 75: "green", 74: "yellow", 50: "yellow", 49: "orange", 25: "orange", 24: "red", 0: "red"} {
+		if got := statColor(v); got != want {
+			t.Errorf("statColor(%.0f) = %s, want %s", v, got, want)
+		}
+	}
+}

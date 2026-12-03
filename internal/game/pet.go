@@ -160,6 +160,10 @@ func stageRank(s Stage) int {
 	return 0
 }
 
+// Fullness is how hunger is shown to the player, so that like every other
+// stat, higher is better: 100 = full, 0 = starving.
+func (p *Pet) Fullness() float64 { return 100 - p.Hunger }
+
 func (p *Pet) Overweight() bool  { return p.Weight > MaxHealthyWeight }
 func (p *Pet) Underweight() bool { return p.Weight < MinHealthyWeight }
 

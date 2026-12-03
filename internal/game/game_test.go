@@ -1,6 +1,7 @@
 package game
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -292,8 +293,8 @@ func TestNeedsAndStatus(t *testing.T) {
 	if got := p.ShortStatus(); got != "🐣 Testy is sick!" {
 		t.Fatalf("short status = %q", got)
 	}
-	if got := p.StatusLine(); got == "" {
-		t.Fatal("empty status line")
+	if got := p.StatusLine(); !strings.Contains(got, "fullness 20 ·") {
+		t.Fatalf("status line should show fullness (100 - hunger): %q", got)
 	}
 }
 
