@@ -1,9 +1,6 @@
 package app
 
-import (
-	crand "crypto/rand"
-	"math/big"
-)
+import "math/rand/v2"
 
 var tamagotchiNames = []string{
 	"Leslie",
@@ -32,10 +29,5 @@ func randomName() string {
 	if len(tamagotchiNames) == 0 {
 		return "Olaf"
 	}
-	upper := big.NewInt(int64(len(tamagotchiNames)))
-	n, err := crand.Int(crand.Reader, upper)
-	if err != nil {
-		return tamagotchiNames[0]
-	}
-	return tamagotchiNames[n.Int64()]
+	return tamagotchiNames[rand.IntN(len(tamagotchiNames))]
 }
