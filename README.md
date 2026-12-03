@@ -4,14 +4,14 @@ A terminal-based Tamagotchi simulation written in Go, featuring a simple and hac
 
 ## Features
 
-- 🎮 **Interactive TUI**: Beautiful terminal user interface with keyboard navigation
-- 🐾 **Digital Pet Care**: Feed, play, and put your tamagotchi to sleep
-- 📊 **Real-time Stats**: Monitor hunger, happiness, health, and energy levels
-- 🔄 **Life Stages**: Watch your tamagotchi evolve from egg to adult
-- 📝 **Event History**: Track all interactions and milestones
-- 💾 **Auto-save**: Progress is automatically saved to your config directory
-- ⏰ **Time-based Mechanics**: Stats change over time, requiring regular care
-- 🔄 **Restart Feature**: Reset to a new tamagotchi with confirmation modal
+- 🐾 **Digital pet care**: feed, play, put to sleep, clean up after and nurse your pet
+- 🥚 **Life stages**: egg → baby → child → teen → adult, with four adult forms depending on how well it was raised
+- ⏰ **Real-time life**: your pet keeps living while the game is closed (at a gentler pace)
+- 💩 **Poop and sickness**: food gets digested, messes make it sad and eventually sick
+- 🎭 **Animated sprites**: blinking, bouncing, snoozing, and a tombstone if things go wrong
+- 🪦 **Graveyard**: past pets are remembered
+- 💾 **Auto-save**: saved every 30 seconds, after every action, and when the terminal closes
+- 🐚 **Shell integration**: `termagotchi status --short` for your prompt or tmux bar
 
 ## Installation
 
@@ -34,90 +34,76 @@ brew install termagotchi
 - Go 1.24.0 or later
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/ezeoleaf/termagotchi.git
 cd termagotchi
-go mod tidy
-go build -o termagotchi cmd/termagotchi/main.go
-./termagotchi
+make build
+./bin/termagotchi
 ```
 
 ## Usage
 
+```sh
+termagotchi                        # play
+termagotchi --name Leslie          # name the next egg yourself
+termagotchi status                 # 🐥 Leslie the child · health 92 · hunger 35 · happiness 70 · energy 64
+termagotchi status --short         # 🐥 Leslie is hungry!
+termagotchi --help
+```
+
+Add it to your prompt, e.g. in tmux: `set -g status-right '#(termagotchi status --short)'`.
+
 ### Controls
 
-- **Ctrl+S**: Status - View tamagotchi stats
-- **Ctrl+F**: Feed - Give food to tamagotchi
-- **Ctrl+P**: Play - Play games with tamagotchi
-- **Ctrl+L**: Sleep - Put tamagotchi to sleep
-- **Ctrl+E**: Events - View game history
-- **Ctrl+H**: Help - Show help page
-- **Ctrl+R**: Restart - Reset tamagotchi to new egg
-- **Ctrl+C**: Quit - Exit the game
+| Key | Action |
+| --- | --- |
+| `s` | Status details |
+| `f` | Feed |
+| `p` | Play |
+| `z` | Sleep |
+| `c` | Clean up 💩 |
+| `m` | Give medicine |
+| `w` | Wake up |
+| `e` | Event log |
+| `g` | Graveyard |
+| `?` / `F1` | Help |
+| `r` | Restart with a new egg |
+| `q` / `Ctrl+C` | Quit |
 
-### Navigation
-
-- Use arrow keys to navigate lists
-- Press Enter to select items
-- Use Ctrl+key shortcuts for quick access
+Use `↑`/`↓` and `Enter`, or `1`-`9`, to pick from a list. The old `Ctrl+S/F/P/L/E/R` shortcuts still work.
 
 ## Game Mechanics
 
 ### Stats
 
-- **Hunger**: 0 = Full, 100 = Starving
-- **Happiness**: 0 = Very Sad, 100 = Very Happy
-- **Health**: 0 = Sick, 100 = Healthy
-- **Energy**: 0 = Tired, 100 = Energetic
+- **Hunger**: 0 = full, 100 = starving. Starving hurts health.
+- **Happiness**: drops over time, faster when hungry, exhausted or living in a mess.
+- **Health**: drops when starving, sick, miserable or underweight. At 0 your pet dies.
+- **Energy**: used by playing, restored by sleeping. At 0 your pet collapses into a nap.
+- **Weight**: food adds it, games burn it. Stay between 25g and 70g.
+
+A pet left completely alone lasts about 15 hours while the game is open. While the game is closed time passes at a fifth of the speed, so it survives a night or a weekend away, but not a week.
 
 ### Life Stages
 
-1. **Egg** (0-1 days)
-2. **Baby** (1-3 days)
-3. **Child** (3-7 days)
-4. **Teen** (7-14 days)
-5. **Adult** (14+ days)
+1. **Egg** (first 10 minutes, needs nothing)
+2. **Baby** (until 4 hours)
+3. **Child** (until 1 day)
+4. **Teen** (until 3 days)
+5. **Adult**: 😇 angel (few care mistakes), 🐔 classic, 👹 gremlin (many care mistakes) or 🐷 chonk (overweight)
 
-### Food Types
+Care mistakes are things like letting it starve, collapse from exhaustion, get sick or leaving 3 💩 around.
 
-- 🍎 Apple: Good nutrition, low weight gain
-- 🍕 Pizza: High nutrition and happiness
-- 🥗 Salad: Healthy option
-- 🍔 Burger: High nutrition but heavy
-- 🍦 Ice Cream: High happiness boost
-- 🥕 Carrot: Balanced nutrition
-- 🍫 Chocolate: Happiness boost
-- 🥩 Steak: Maximum nutrition
+### Care
 
-### Games
-
-- 🎾 Play Ball: Classic fun
-- 🏃‍♂️ Run Around: Good exercise
-- 🎵 Sing Songs: Low energy, high happiness
-- 🎨 Draw Pictures: Creative fun
-- 🧩 Solve Puzzle: Mental stimulation
-- 🎭 Dance Party: High energy fun
-- 📚 Read Books: Educational
-- 🎪 Play Hide & Seek: Interactive fun
-
-### Sleep Options
-
-- 😴 Short Nap (30 min): Quick energy boost
-- 😪 Medium Sleep (2 hours): Balanced rest
-- 😴 Long Sleep (6 hours): Good recovery
-- 😴 Full Night (8 hours): Complete restoration
-
-## Tips for Success
-
-1. **Feed Regularly**: Keep hunger below 80 to maintain happiness
-2. **Play Often**: Increase happiness and health through games
-3. **Rest When Needed**: Put to sleep when energy is low
-4. **Monitor Health**: Low health can lead to death
-5. **Balance Stats**: Keep all stats in good ranges
-6. **Restart When Needed**: Use Ctrl+R to start fresh if your tamagotchi dies
+- Food is digested over time and comes out as 💩. Clean it up!
+- A messy home, extreme weight or starvation can make your pet sick. Sick pets need medicine.
+- Sleep takes real time and slows hunger. Waking your pet early makes it grumpy.
+- Repeating the same food or game within 30 minutes is less exciting.
+- Treats (ice cream, chocolate) hurt an overweight pet.
 
 ## Configuration
 
-The game automatically saves your progress to:
+The game automatically saves your progress to the path below. Use `--save <file>` or the `TERMAGOTCHI_SAVE` environment variable to use a different file. Saves from older versions are migrated automatically, and the original is kept as `config.yml.bak`.
 
 - **macOS**: `~/Library/Application Support/termagotchi/config.yml`
 - **Linux**: `~/.config/termagotchi/config.yml`
@@ -148,26 +134,16 @@ Help
 
 ```
 termagotchi/
-├── cmd/
-│   └── termagotchi/
-│       └── main.go
+├── cmd/termagotchi/main.go   # CLI: flags, status command
 ├── internal/
-│   ├── app/
-│   │   ├── app.go
-│   │   ├── structs.go
-│   │   ├── pages.go
-│   │   ├── status.go
-│   │   ├── feed.go
-│   │   ├── play.go
-│   │   ├── sleep.go
-│   │   ├── events.go
-│   │   └── help.go
-│   └── config/
-│       └── config.go
-├── go.mod
-├── go.sum
+│   ├── game/                 # simulation rules (no UI, fully tested)
+│   ├── storage/              # save file: atomic writes, migration
+│   └── app/                  # tview terminal UI and sprites
+├── Makefile
 └── README.md
 ```
+
+`make test` runs the test suite with the race detector; `make lint` runs golangci-lint.
 
 ### Dependencies
 
